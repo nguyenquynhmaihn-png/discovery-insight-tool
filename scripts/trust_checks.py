@@ -16,7 +16,8 @@ YES_NO_START = {"do", "does", "did", "is", "are", "was", "were", "have", "has", 
                 "should", "shall", "may", "might", "isn't", "aren't", "don't", "doesn't", "didn't", "wouldn't", "won't",
                 "haven't", "hasn't", "wasn't", "weren't", "can't", "couldn't", "shouldn't"}
 # "Can you tell me..." is a polite open request, not a yes/no question
-OPEN_REQUEST = re.compile(r"^(can|could|would|will) you (please )?(tell|describe|walk|explain|talk|share|give|elaborate|expand|say more|take me|think of|remember|recall|show|start|run me|go through)")
+OPEN_REQUEST = re.compile(r"^(can|could|would|will) (you|we) (please |possibly )?(tell|describe|walk|explain|talk|share|give|elaborate"
+                          r"|expand|say more|take me|think of|remember|recall|show|start|run me|go through|hear|have)")
 LEADING = [
     (r"\b(don't|do not) you think\b", "suggests the answer ('don't you think')"),
     (r"\bwouldn't you (say|agree)\b", "suggests the answer ('wouldn't you say')"),
@@ -31,10 +32,30 @@ LEADING = [
      "names the pain before they do"),
 ]
 
+# conversational confirmations: not the question an answer belongs to (fix 4, after Max's test, 1 Dec)
+FILLER_Q = re.compile(r"^(do you know what i mean|you know what i('m| am) saying|does that make sense"
+                      r"|make sense|is that (ok|okay|right|fair|clear)|right|yeah|yes|ok|okay|sorry"
+                      r"|anything else|and you|you know)$")
+MIN_Q_WORDS = 4
+
 def _questions(text):
-    """Split an interviewer line into question sentences (ending with '?')."""
-    parts = re.split(r"(?<=[?.!])\s+", text)
-    return [p.strip() for p in parts if p.strip().endswith("?")]
+    """Real question sentences in an interviewer line.
+
+    A fragment ("right?", "GCC?") or a verbal tic ("do you know what I mean?") is
+    not the question an answer belongs to, so it never carries a flag. Added
+    1 Dec 2026 after Max's test: 6 of 13 flags cited a one-word "right?" on L70
+    while the quotes sat 4 to 11 lines later, which read as random.
+    """
+    out = []
+    for part in re.split(r"(?<=[?.!])\s+", text):
+        q = part.strip()
+        if not q.endswith("?"):
+            continue
+        words = re.findall(r"[a-z']+", q.lower())
+        if len(words) < MIN_Q_WORDS or FILLER_Q.match(" ".join(words)):
+            continue
+        out.append(q)
+    return out
 
 def _first_word(q):
     words = re.findall(r"[a-z']+", q.lower())
@@ -43,7 +64,8 @@ def _first_word(q):
     return words[0] if words else "", " ".join(words)
 
 # call logistics, not interview questions (fix 1 after Mai's test, 3 Oct)
-SMALL_TALK = re.compile(r"\b(hear me|are you (back|there|still there)|see my screen|can i ask( about)?\s*\??$|you ok\b|is that ok\b)")
+SMALL_TALK = re.compile(r"\b(hear me|are you (back|there|still there)|see my screen|can i ask( about)?\s*\??$|you ok\b|is that ok\b"
+                        r"|all good|how are you|taking any notes|taking notes|shall we start|ready to (start|go))")
 WH = re.compile(r"\b(what|how|why|when|where|who|whom|whose|which)\b")
 
 def classify(question):
@@ -86,10 +108,21 @@ def flag_questions(lines):
                 out.append({"line": n, "question": q, "kind": kind, "reason": why})
     return out
 
-def answered_question(lines, start):
-    """Line numbers of the interviewer turn just before `start` (the question being answered)."""
-    n = start - 1
+def answered_question(lines, start, max_gap=1):
+    """Line numbers of the interviewer turn `start` is answering, or [] if none is close enough.
+
+    A flag claims the question shaped the answer. That claim holds for the first
+    line or two after the question and not beyond: by then the participant is on
+    their own train of thought. `max_gap` is how many of their lines may sit in
+    between. Added 1 Dec 2026 after Max's test: six quotes 4 to 11 lines into his
+    client's own list were all flagged against one question above it.
+    """
+    n, gap = start - 1, 0
     while n >= 1 and not is_interviewer(lines[n - 1]):
+        if lines[n - 1].strip():
+            gap += 1
+        if gap > max_gap:
+            return []
         n -= 1
     turn = []
     while n >= 1 and is_interviewer(lines[n - 1]):

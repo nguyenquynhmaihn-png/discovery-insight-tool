@@ -72,7 +72,7 @@ Full rules: `CLAUDE.md`.
 | Risk / hypothesis (biggest first) | Test | Pass bar |
 |---|---|---|
 | **H1** The tree is a better way to see the top problems than what PMs use now (ChatGPT, NotebookLM, Miro). The need for synthesis is already backed: all 3 PMs do it; one PM and a senior PM I follow built their own tools | PMs use the prototype tree, then: "Compared with how you group interviews now, is this better, worse or the same, and why?" | ≥ 2 of 3 name the top 2–3 problems from the tree without help and say it beats their current way |
-| Results don't hold on new data (13.5 min was on already-analysed interviews, n = 2) | Unseen INT-001, INT-003 | Goals 1–3 met · grouping ≥ 80% agreed · flags ≥ 80% caught, ≤ 1 in 5 false alarms |
+| Results don't hold on new data (13.5 min was on already-analysed interviews, n = 2) | Two unseen transcripts from external PMs (Transcript A and Transcript B), per the acceptance test plan | Goals 1–3 met · grouping ≥ 80% agreed · flags ≥ 80% caught, ≤ 1 in 5 false alarms |
 | User approves without reading | Spot-check 3 random approved insights per interview | ≥ 80% correct |
 | Only the builder has used it; the user definition rests on 1 PM + 1 blog | 2 sessions with PMs who synthesise their own interviews (junior first; 1 senior if possible), no help | ≥ 1 of 2 uses a trust feature to accept/reject · feeling goal confirmed |
 | NotebookLM + rereading is good enough | Same interview in NotebookLM | Tool faster *and* no full reread |
@@ -106,3 +106,4 @@ Full rules: `CLAUDE.md`.
 - 9 Oct 2026: H1 changed from "grouping is a real pain" to "the tree is the right approach"; synthesis need backed by PM evidence (all 3 synthesise; one PM and a senior PM I follow built their own tools). Decision rule updated.
 - 5 Nov 2026: After PM feedback: reader added (Head of Product). Tree in two layers: overview with Focus, Watch and Later tiers, why it matters, objective and readiness; one evidence page per problem; compare view and tier guide. Readiness rule added. Feature 9 becomes tiers with a reason (H3 reworded). New feature 10: other evidence beyond interviews (H4). Non-goal 4 reworded: one PM prepares, one manager reads; no collaboration yet. New key logic: tiers are a human decision.
 - 6 Nov 2026: Problem corrected to 2 of 3 PMs checking by hand (matches interview notes). One-page image re-rendered as `portfolio/PRD_one_page_v0.3.png`.
+- 3 Dec 2026: Unseen-data test row now names Transcript A and Transcript B, matching the acceptance test plan and the UAT summary. It had named INT-001 and INT-003, which are my own interviews and were never the unseen data.

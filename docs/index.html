@@ -179,6 +179,14 @@ tr.ev>td{background:#fff;padding:0 10px 10px 70px}tr.ev.l1ev>td{padding-left:28p
 .ot-add{display:flex;gap:6px;margin:4px 0 6px;flex-wrap:wrap}.ot-add input,.ot-add select{font:inherit;font-size:13px;border:1px solid #cfd5dc;border-radius:6px;padding:5px 7px}.ot-add input{flex:1;min-width:170px}
 .ot-fu{font-size:12.5px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;display:flex;gap:8px;align-items:center}
 .ot-st{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}.ot-st.Open{background:var(--warn-soft);color:var(--warn)}.ot-st.Asked{background:var(--accent-soft);color:var(--accent)}
+.start{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 28px}
+.start h1{font-size:22px;margin-bottom:6px}
+.start .lead{font-size:15px;color:var(--muted);margin-bottom:14px}
+.start p{margin-bottom:12px}
+.startlist{border:1px solid var(--line);border-radius:10px;margin:14px 0}
+.startrow{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-bottom:1px solid #eef0f3;font-size:13px}
+.startrow:last-child{border-bottom:none}
+.start .btn{margin-right:8px;margin-top:4px}
 @media(max-width:760px){.ot-sig{grid-template-columns:repeat(2,1fr)}.ot-dec{grid-template-columns:1fr}.ot-card.F .ot-cr,.ot-card.W .ot-cr{position:static;display:block;margin-bottom:4px}}
 </style></head><body>
 <div class="nav" id="nav"></div>
@@ -284,10 +292,14 @@ const order=()=>REV.slice().sort((a,b)=>(b.flags.length>0)-(a.flags.length>0));
 const pname=p=>`<a onclick="openProf('${p}')">${PEOPLE[p].n}</a>`;
 /* ---------- NAV ---------- */
 function nav(){const openFU=FU.filter(f=>f.status!=='Answered').length;const left=REV.filter(r=>!dec[r.id]).length;
- document.getElementById('nav').innerHTML=`<span class="brand">Discovery Insight Tool</span>
+ document.getElementById('nav').innerHTML=`<span class="brand" style="cursor:pointer" onclick="go('start')">Discovery Insight Tool</span>
  <button class="${view==='review'?'on':''}" onclick="go('review')">Review INT-005${left?`<span class="cnt">${left}</span>`:''}</button>
  <button class="${view==='tree'?'on':''}" onclick="go('tree')">Opportunity tree</button>
- <button class="${view==='cust'?'on':''}" onclick="go('cust')">Customers<span class="cnt" style="background:var(--fr-soft);color:var(--fr)">${openFU} open</span></button>`}
+ <button class="${view==='cust'?'on':''}" onclick="go('cust')">Customers<span class="cnt" style="background:var(--fr-soft);color:var(--fr)">${openFU} open</span></button>
+ <span style="flex:1"></span><span class="sub" id="savedAt">${saveMsg}</span>
+ <button class="lk" style="margin-left:14px" onclick="exportReview()">Export my review</button>
+ <label class="lk" style="margin-left:14px;cursor:pointer">Import<input type="file" accept="application/json" style="display:none" onchange="importReview(event)"></label>
+ <button class="lk" style="margin-left:14px;color:var(--muted)" onclick="resetReview()">Start again</button>`}
 window.go=v=>{view=v;render()};
 /* ---------- REVIEW ---------- */
 const nodeOpts=sel=>NODES.filter(x=>!kids(x.id).length).map(x=>`<option value="${x.id}" ${sel===x.id?'selected':''}>${esc(path(x.id))}</option>`).join('');
@@ -303,7 +315,7 @@ function review(){const list=order();const S=Math.floor((Date.now()-t0)/1000);
  <div><span class="tag ${tc(r.type)}">${r.type}</span>${r.sev?`<span class="tag sev-${r.sev}">${r.sev}</span>`:''}<span class="sub">L${r.q.map(q=>q[0]).join(', L')}</span></div>
  <div class="lbl">In context</div><div class="ctx">${ctx(r)}</div><button class="lk" style="margin-top:4px" onclick="showFull=!showFull;render()">${showFull?'Show less':'Show full transcript'}</button>
  <div class="lbl">AI summary</div>${edited[r.id]==='editing'?`<div class="aibox"><input id="ed" value="${esc(stmt[r.id]||r.stmt)}"><button class="btn sm keep" onclick="saveEd('${r.id}')">Save</button></div>`:`<div class="aibox"><span style="flex:1">${esc(stmt[r.id]||r.stmt)}</span>${edited[r.id]?'<span class="tag" style="background:#f1f2f4;color:var(--muted)">✎ edited</span>':''}<button class="lk" onclick="edited['${r.id}']='editing';render()">✎ Edit</button></div>`}
- <div class="lbl">Group</div><select style="width:100%" onchange="setG('${r.id}',this.value)">${nodeOpts(g)}<option value="__un" ${g==='__un'?'selected':''}>Unassigned (decide later)</option><option value="__new">+ New opportunity…</option></select>
+ <div class="lbl">Which problem this belongs to</div><select style="width:100%" onchange="setG('${r.id}',this.value)">${nodeOpts(g)}<option value="__un" ${g==='__un'?'selected':''}>Unassigned (decide later)</option><option value="__new">+ New opportunity…</option></select>
  ${creatingR?`<div class="newopp"><b>New opportunity</b><input id="nn" style="width:100%;margin:6px 0" placeholder="A problem the customer has, not a feature they want"><button class="btn sm pr" onclick="mkR('${r.id}')">Create</button> <button class="lk" onclick="creatingR=false;render()">Cancel</button></div>`:''}
  ${myFU.map(f=>`<div class="fusaved">✓ Follow-up saved to Priya's profile: "${esc(f.q)}" <button class="lk" onclick="delFU('${f.id}')">Remove</button></div>`).join('')}
  ${fuOpen===r.id?`<div class="fubox"><b>Follow-up for Priya</b> <span class="sub">saved to her profile for the next interview</span><textarea id="fuq">${esc(r.fu||'')}</textarea><div style="margin-top:8px"><button class="btn sm pr" onclick="saveFU('${r.id}')">Save follow-up</button> <button class="lk" onclick="fuOpen=null;render()">Cancel</button></div></div>`:''}
@@ -345,6 +357,17 @@ function gaps(s){const g=[];if(!s.tot)return ['No evidence yet'];if(s.tgt===0)g.
  if(!s.sev.blocker&&!s.sev.workaround&&!s.sev.irritation)g.push('No impact shown');if(s.weak)g.push('Includes answers to leading questions');if(s.ag)g.push('Someone says it isn\'t a problem');return g}
 const sevChips=s=>Object.entries(s.sev).filter(([k,v])=>v).map(([k,v])=>`<span class="tag sev-${k}">${v} ${k}</span>`).join('')||'<span class="sub">—</span>';
 const TIPS={tgt:'Different people who fit your target customer profile. Counts people, not mentions.',oth:'Adjacent users and experts. Shown for context; they do not size the problem.',sev:'From the quotes. Blocker = it stops them. Workaround = costly manual effort. Irritation = annoying, no real cost.',beh:'Insights about what people did, out of all insights. Behaviour is stronger than opinion.',weak:'⚑ = answers to leading or yes/no questions. ↓ = people who said it is not a problem for them.',last:'Most recent interview that added evidence.'};
+const WORDS={tgt:'People who fit your target customer. Counted as people, never as mentions: one person saying it five times is still one person.',
+ oth:'Everyone else you spoke to, adjacent users and experts. Context only. They never size the problem.',
+ sev:'Taken from the quote. Blocker: it stopped them. Workaround: it costs them real effort. Irritation: annoying, no cost shown.',
+ beh:'How many insights are something they did, out of all of them. What someone did is stronger evidence than what they think.',
+ ag:'People who said the opposite: not a problem for them. Shown so disagreement cannot hide.',
+ oev:'Evidence from outside the interviews, such as support tickets or analytics. Shown beside the interview signals, never added to them.',
+ rd:'A rule in code, not a score: 2 or more target customers, mostly behaviour, a real cost shown, nobody against.',
+ obj:'The product objective this problem would serve, if you have set one.',
+ guide:'What the rule suggests. A suggestion only: you set the tier, the tool never does.',
+ tier:'Focus: working on it now. Watch: a real signal, not ready yet. Later: parked. Always your choice.'};
+const tip=(label,k)=>`${label}<span class="q">?<span class="tip">${WORDS[k]}</span></span>`;
 const COLS=[['tgt','Target customers'],['oth','Other people'],['sev','Severity'],['beh','Behaviour'],['weak','Weak / against'],['last','Latest']];const LABEL=Object.fromEntries(COLS);
 const sevV=s=>s.sev.blocker*100+s.sev.workaround*10+s.sev.irritation;
 function val(s){const k=sortK||'tgt';return k==='last'?s.last:k==='sev'?sevV(s):k==='beh'?(s.tot?s.beh/s.tot:0):k==='weak'?-(s.weak+s.ag):k==='oth'?s.oth*1000+sevV(s):s.tgt*1000+s.oth*100+sevV(s)}
@@ -373,13 +396,13 @@ let otMode='ov',otPage=null,otOpenS={};
 const TT=Object.values(PEOPLE).filter(p=>p.type==='target').length;
 const otherOf=k=>OTHER.filter(o=>o.node===k||kids(k).some(c=>c.id===o.node));
 function ready(s){const g=[];if(s.tgt<2)g.push(s.tgt?'only 1 target customer':'no target customers');if(s.beh*2<s.tot)g.push('mostly opinions');if(!s.sev.blocker&&!s.sev.workaround)g.push('no real cost shown');if(s.ag)g.push("someone says it isn't a problem");return g}
-const readyHtml=(s,cls='')=>{const g=ready(s);return g.length?`<span class="ot-rd no ${cls}">Needs more evidence: ${g[0]}</span>`:`<span class="ot-rd ok ${cls}">Ready to investigate</span>`};
+const readyHtml=(s,cls='')=>{const g=ready(s);return g.length?`<span class="ot-rd no ${cls}" title="${WORDS.rd}">Needs more evidence: ${g[0]}</span>`:`<span class="ot-rd ok ${cls}">Ready to investigate</span>`};
 function guide(k){const s=sig(insOf(k));const r=!ready(s).length;const fit=OD(k).obj<3;
  if(r&&fit)return['Focus','ready to investigate and supports an objective'];if(s.tgt===0||!fit)return['Later',s.tgt===0?'no target customers yet':'no objective it supports'];return['Watch',r?'ready, but check the objective':'real signal, but '+ready(s)[0]]}
 function fuNode(f){if(f.rid){const r=REV.find(x=>x.id===f.rid);const g=grp[f.rid]||(r&&r.node);return g==='__un'?null:g}const i=INS.find(x=>x.sm===f.src[0]);return i?i.node:null}
 const openQ=k=>FU.filter(f=>f.status!=='Answered'&&(fuNode(f)===k||kids(k).some(c=>c.id===fuNode(f))));
 const topSev=s=>s.sev.blocker?'Blocker':s.sev.workaround?'Workaround':s.sev.irritation?'Irritation':null;
-function otChips(k,s,full){const d=OD(k);let h=`<span class="ot-chip p">${s.tgt} of ${TT} target customers</span>`+(s.oth&&!full?`<span class="ot-chip">${s.oth} other${s.oth===1?'':'s'}</span>`:'');
+function otChips(k,s,full){const d=OD(k);let h=`<span class="ot-chip p" title="${WORDS.tgt}">${s.tgt} of ${TT} target customers</span>`+(s.oth&&!full?`<span class="ot-chip" title="${WORDS.oth}">${s.oth} other${s.oth===1?'':'s'}</span>`:'');
  if(d.obj<3)h+=`<span class="ot-chip o">Supports: ${OBJ[d.obj].replace(/^Grow the /,'')}</span>`;const t=topSev(s);if(full&&t)h+=`<span class="ot-chip ${t==='Blocker'?'b':'s'}">${t}</span>`;if(!full&&s.ag)h+=`<span class="ot-chip b">${s.ag} against</span>`;return h}
 const tops=()=>NODES.filter(x=>!x.parent).map(x=>x.id);
 const otSort=(a,b)=>{const A=sig(insOf(a)),B=sig(insOf(b));return B.tgt-A.tgt||B.sev.blocker-A.sev.blocker||B.oth-A.oth};
@@ -407,7 +430,7 @@ function otOverview(){const T=tops();const by=t=>T.filter(k=>OD(k).tier===t).sor
  <div class="ot-rule">Order: tier first, then number of target customers, then blockers. Counts are people, not mentions. "Against" means a customer said the opposite.</div>`}
 function otCompare(){const T=tops().sort((a,b)=>'FWL'.indexOf(OD(a).tier[0])-'FWL'.indexOf(OD(b).tier[0])||otSort(a,b));
  return `<div class="ot-gbox"><b>Tier guide</b> (a suggestion; you decide)<br><span class="ot-tier tF">Focus</span> ready to investigate and supports an objective. <span class="ot-tier tW">Watch</span> a real signal with a gap, or no clear objective yet. <span class="ot-tier tL">Later</span> no target customers, or no objective it supports.</div>
- <table class="ot-cmp"><tr><th>Problem</th><th>Target customers</th><th>Severity</th><th>Behaviour</th><th>Against</th><th>Other evidence</th><th>Readiness</th><th>Objective</th><th>Guide</th><th>Your tier</th></tr>
+ <table class="ot-cmp"><tr><th>Problem</th><th>${tip('Target customers','tgt')}</th><th>${tip('Severity','sev')}</th><th>${tip('Behaviour','beh')}</th><th>${tip('Against','ag')}</th><th>${tip('Other evidence','oev')}</th><th>${tip('Readiness','rd')}</th><th>${tip('Objective','obj')}</th><th>${tip('Guide','guide')}</th><th>${tip('Your tier','tier')}</th></tr>
  ${T.map(k=>{const s=sig(insOf(k));const d=OD(k);const g=guide(k);const r=ready(s);const o=otherOf(k);return `<tr><td><a onclick="otGo('${k}')">${esc(node(k).t)}</a></td><td><b>${s.tgt}</b> of ${TT}</td><td>${topSev(s)||'none'}</td><td>${s.beh} of ${s.tot}</td><td>${s.ag?`<span class="tag against">${s.ag}</span>`:'0'}</td>
  <td>${o.length?`<b>${o.length}</b><div class="sub">${[...new Set(o.map(x=>x.src.replace(' or CS','')))].join('; ')}</div>`:'0'}</td><td>${r.length?`<span class="ot-rd no">${r[0]}</span>`:'<span class="ot-rd ok">Ready</span>'}</td><td class="sub">${d.obj<3?OBJ[d.obj].replace(/^Grow the /,''):'No clear fit'}</td><td class="sub">${g[0]}</td>
  <td><select class="${g[0]!==d.tier?'diff':''}" onchange="otSet('${k}','tier',this.value)">${['Focus','Watch','Later'].map(t=>`<option ${t===d.tier?'selected':''}>${t}</option>`).join('')}</select></td></tr>`}).join('')}</table>
@@ -420,7 +443,7 @@ function otDetail(k){const x=node(k);const d=OD(k);const s=sig(insOf(k));const k
  <div class="ot-dec"><label>Tier</label><div><div class="ot-gd">Guide suggests <b>${gd[0]}</b>: ${gd[1]}. You decide.</div><select onchange="otSet('${k}','tier',this.value)">${['Focus','Watch','Later'].map(v=>`<option ${v===t?'selected':''}>${v}</option>`).join('')}</select></div>
  <label>Supports objective</label><select onchange="otSet('${k}','obj',this.value)">${OBJ.map((o,i)=>`<option value="${i}" ${i===d.obj?'selected':''}>${o}</option>`).join('')}</select>
  <label>Why it matters</label><div><textarea id="ow_${k}" class="ot-ta" placeholder="One or two lines your manager will read: why this problem, why now">${esc(d.why)}</textarea><button class="btn sm pr" style="margin-top:6px" onclick="otWhy('${k}')">Save</button></div></div>
- <div class="ot-lab">Evidence signals (filled in by the tool, people not mentions)</div><div style="margin-bottom:8px">${readyHtml(s)} <span class="sub">Rule: 2+ target customers, mostly behaviour, a real cost shown, nobody against.</span></div>
+ <div class="ot-lab">${tip('Evidence signals (filled in by the tool, people not mentions)','rd')}</div><div style="margin-bottom:8px">${readyHtml(s)} <span class="sub">Rule: 2+ target customers, mostly behaviour, a real cost shown, nobody against.</span></div>
  <div class="ot-sig"><div><b>${s.tgt} of ${TT}</b>Target customers<br>${s.tn.map(p=>pname(p)).join(', ')||'none'}</div><div><b>${s.oth}</b>Other people<br>${s.on.map(p=>pname(p)).join(', ')||'none'}</div><div><b>${s.sev.blocker} blocker</b>${s.sev.workaround} workaround, ${s.sev.irritation} irritation</div><div><b>${s.beh} of ${s.tot}</b>Behaviour, not opinion</div><div><b>${s.weak} / ${s.ag}</b>Leading answers / against</div><div><b>${s.last?dt(s.last):'none'}</b>Latest evidence</div></div>
  ${g.length?`<div class="ot-gap">Gaps: ${g.join('; ')}</div>`:'<div class="ot-gap ok">No obvious gaps</div>'}
  <div class="ot-lab">${ks.length?`Sub-problems (${ks.length}) and their insights`:`Insights (${insOf(k).length})`}</div>${subs}
@@ -481,9 +504,52 @@ function renderTx(){let el=document.getElementById('txm');if(!el){el=document.cr
  el.innerHTML=`<div class="ov" style="z-index:40" onclick="closeTx()"></div><div class="txbox"><div class="txhead"><div><b>${int[0]} · ${P.n}</b> <span class="sub">· ${int[1]} · ${P.role}</span><div class="sub">Interviewer lines in grey are never used as evidence. <mark>Highlighted</mark> = words used as a quote.${tx.p!=='P'?' <i>(Prototype: excerpt only)</i>':''}</div></div><button class="lk" style="font-size:16px" onclick="closeTx()">✕</button></div>
  <div class="txbody">${lines.map(([n,s,x])=>{let h=esc(x);if(s==='P'&&quoted.has(n)){const q=esc(quoted.get(n));h=h.includes(q)?h.replace(q,'<mark>'+q+'</mark>'):'<mark>'+h+'</mark>'}const gap=prev!==null&&n-prev>1?'<div class="tl"><span class="n">⋮</span></div>':'';prev=n;
  return gap+`<div class="tl${s==='I'?' int':''}${n===tx.line?' target':''}" id="txt${n}"><span class="n">L${n}</span><span class="s">${s==='I'?'Interviewer':P.n}</span><span class="x">${h}</span></div>`}).join('')}</div></div>`}
+/* ---------- OPENING SCREEN (1 Dec: a first-time user could not see what the review was for) ---------- */
+function startScreen(){const prop={};REV.forEach(r=>{const g=grp[r.id]||r.node;if(g&&g!=='__un')prop[g]=(prop[g]||0)+1});
+ const rows=NODES.filter(x=>!x.parent).map(x=>[x,prop[x.id]||0]).sort((a,b)=>b[1]-a[1]);
+ return `<div class="start"><h1>What you are building</h1>
+ <p class="lead">An opportunity tree for ${CUR_ID==='demo'?'the demo interview':CUR_ID}. It is empty right now, and the review is what fills it.</p>
+ <p>The AI pulled <b>${REV.length} insights</b> out of the transcript and proposed a problem for each one. Every quote was checked against the transcript in code before it reached you. Nothing below counts until you keep it.</p>
+ <div class="startlist">${rows.map(([x,n])=>`<div class="startrow"><span>${esc(x.t)}</span><span class="sub">${insOf(x.id).length} kept, ${n} waiting for you</span></div>`).join('')}</div>
+ <p class="sub">In the review you see one insight at a time: keep it, drop it, or move it to a different problem. Your decisions save as you go, and you can stop whenever you like.</p>
+ <button class="btn pr" onclick="go('review')">Start the review (${REV.length})</button><button class="btn" onclick="go('tree')">Look at the empty tree first</button></div>`}
 /* ---------- RENDER ---------- */
-function render(){nav();document.getElementById('main').innerHTML=view==='review'?review():view==='tree'?tree():cust();const f=document.getElementById(fuOpen?'fuq':renaming?'rn':focusing?'fr':creatingR?'nn':creating?'tn':'');if(f)f.focus()}
+function render(){nav();document.getElementById('main').innerHTML=view==='start'?startScreen():view==='review'?review():view==='tree'?tree():cust();const f=document.getElementById(fuOpen?'fuq':renaming?'rn':focusing?'fr':creatingR?'nn':creating?'tn':'');if(f)f.focus()}
 document.addEventListener('keydown',e=>{if(view!=='review'||done||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;const r=order()[cur];if(e.key==='k')act(r.id,'keep');if(e.key==='d')act(r.id,'drop')});
+/* ---------- SAVE / EXPORT / IMPORT (1 Dec 2026: a refresh used to lose the whole review) ---------- */
+const CUR_ID=typeof CUR_INT!=='undefined'?CUR_INT:'demo';
+const SKEY='dit-review:'+CUR_ID;
+let saveMsg='',lastSave='',canSave=true;
+try{localStorage.setItem(SKEY+':t','1');localStorage.removeItem(SKEY+':t')}catch(e){canSave=false}
+saveMsg=canSave?'Saved in this browser':'Autosave is off here, use Export';
+function stateNow(){return{v:1,interview:CUR_ID,savedAt:new Date().toISOString(),seconds:Math.floor((Date.now()-t0)/1000),
+ dec,grp,stmt,edited,memQ,doneTime,reviewed,done,FU,LOG,DEC,OTHER,SUMMARY,
+ newNodes:NODES.filter(x=>x.isNew).map(x=>[x.id,x.t,x.parent]),
+ insNodes:Object.fromEntries(INS.map(i=>[i.id,i.node]))}}
+function saveNow(){if(!canSave)return;try{const s=JSON.stringify(stateNow());if(s===lastSave)return;
+ localStorage.setItem(SKEY,s);lastSave=s;const el=document.getElementById('savedAt');
+ if(el)el.textContent='Saved '+new Date().toTimeString().slice(0,5)}catch(e){canSave=false}}
+function applyState(d){if(!d||d.interview!==CUR_ID)return false;
+ dec=d.dec||{};grp=d.grp||{};stmt=d.stmt||{};edited=d.edited||{};memQ=d.memQ||{};doneTime=d.doneTime||'';
+ (d.newNodes||[]).forEach(([id,t,parent])=>{if(!NODES.some(x=>x.id===id))NODES.push({id,t,parent:parent||null,isNew:true})});
+ reviewed=false;if(d.reviewed)applyReview();
+ done=!!d.done;FU=d.FU||FU;LOG=d.LOG||LOG;OTHER=d.OTHER||OTHER;SUMMARY=d.SUMMARY||SUMMARY;
+ Object.keys(DEC).forEach(k=>delete DEC[k]);Object.assign(DEC,d.DEC||{});
+ if(d.insNodes)INS.forEach(i=>{if(i.id in d.insNodes)i.node=d.insNodes[i.id]});
+ t0=Date.now()-(d.seconds||0)*1000;
+ const next=order().findIndex(r=>!dec[r.id]);cur=next<0?0:next;return true}
+window.exportReview=()=>{const d=stateNow();const k=REV.filter(r=>dec[r.id]==='keep').length,x=REV.filter(r=>dec[r.id]==='drop').length;
+ d.summary=`${k} kept, ${x} dropped, ${REV.length-k-x} not decided, about ${Math.round(d.seconds/60)} min`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));
+ a.download=`review_${CUR_ID}_${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+window.importReview=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{let d=null;try{d=JSON.parse(r.result)}catch(err){}
+  if(!d||!applyState(d)){alert('That file is not a review of '+CUR_ID+'.');return}
+  saveNow();render()};r.readAsText(f);e.target.value=''};
+window.resetReview=()=>{if(!confirm('Clear this review and start again?'))return;try{localStorage.removeItem(SKEY)}catch(e){}location.reload()};
+try{const raw=canSave?localStorage.getItem(SKEY):null;if(raw)applyState(JSON.parse(raw))}catch(e){}
+view=(Object.keys(dec).length||reviewed)?view:'start';
+setInterval(saveNow,4000);window.addEventListener('beforeunload',saveNow);
 setInterval(()=>{const t=document.getElementById('timer');if(!t||done)return;const s=Math.floor((Date.now()-t0)/1000);t.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
 render();
 </script></body></html>

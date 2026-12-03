@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 PUBLIC = "--public" in sys.argv
 data_dir = ROOT / (args[0] if args else "data")
-# optional per-dataset title and research questions (e.g. data/project.json)
+# optional per-dataset title and research questions (e.g. data_pm/project.json)
 PROJECT = json.loads((data_dir / "project.json").read_text(encoding="utf-8")) if (data_dir / "project.json").exists() else {}
 rd = lambda p: json.loads(Path(p).read_text(encoding="utf-8"))
 
@@ -44,7 +44,7 @@ for od in sorted(d for d in (data_dir / "organisations").glob("*") if d.is_dir()
         flagged = {f["line"]: f for f in flags}
         for i in ins:
             asked = answered_question(lines, i["lines"][0])
-            hit = next((flagged[n] for n in asked if n in flagged), None)
+            hit = next((flagged[n] for n in reversed(asked) if n in flagged), None)
             i["asked_lines"] = asked
             i["weak_question"] = {"kind": hit["kind"], "reason": hit["reason"], "line": hit["line"]} if hit else None
         used_ranges = [i["lines"] for i in ins]  # approved + pending (rejected already removed)
@@ -55,7 +55,7 @@ for od in sorted(d for d in (data_dir / "organisations").glob("*") if d.is_dir()
             c["verified"], c["verify_note"] = check(c.get("quote"), lines, c.get("lines"))
             c["date"] = snap.get("date")
             c["asked_lines"] = answered_question(lines, c["lines"][0])
-            hit = next((flagged[n] for n in c["asked_lines"] if n in flagged), None)
+            hit = next((flagged[n] for n in reversed(c["asked_lines"]) if n in flagged), None)
             c["weak_question"] = {"kind": hit["kind"], "reason": hit["reason"], "line": hit["line"]} if hit else None
         counter += ces
         insights += ins
@@ -110,7 +110,7 @@ interviewed = {t: len({p["id"] for p in participants if p["participant_type"] ==
 
 out = {
     "meta": {"source": data_dir.name, "built": date.today().isoformat(), "demo": data_dir.name == "demo",
-             "public": PUBLIC, "title": PROJECT.get("title", "Discovery Insights"), "subtitle": PROJECT.get("subtitle", "Demo · ESG reporting software (idea stage)")},
+             "public": PUBLIC, "title": PROJECT.get("title", "Discovery Insights"), "subtitle": PROJECT.get("subtitle", "Lumorus · ESG reporting software (idea stage)")},
     "interviewed": interviewed,
     "research_questions": PROJECT.get("research_questions") or {"RQ1": "Pain points in preparing ESG reports", "RQ2": "Current tools & process",
                            "RQ3": "Needs from software", "RQ4": "Desired outcomes"},
