@@ -473,6 +473,29 @@ h2 { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.9rem); line-height: 1.06; letter
   .method *, .method *::after, .tree-board *, .snap * { animation: none !important; transition: none !important; }
   .replay-row { display: none; }
 }
+
+/* v0.4: flag line in the review sketch, and the tiers board */
+.flag-ph { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 8px; background: var(--bad-soft); color: var(--bad); font-size: 0.78rem; font-weight: 700; }
+.flag-ph .ph { flex: 1; background: var(--bad-soft); filter: brightness(0.93); }
+.fc-flag.red { background: var(--bad-soft); color: var(--bad); }
+.fc-flag.red .ph { background: #f1c4c8; }
+.tiers { display: grid; gap: 10px; max-width: 760px; margin: 0 auto; }
+.tier-k { font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-top: 6px; }
+.tcard { display: grid; gap: 9px; padding: 14px 16px; border-radius: 0 14px 14px 0; }
+.tcard .ph { max-width: 100%; }
+.tcard.focus { border-left: 6px solid var(--accent); background: var(--accent-soft); }
+.tcard.watch { border-left: 4px solid #8fa9c4; }
+.tcard.later { border-left: 3px solid #cfd5dc; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.tc-top, .tc-why, .tc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.tc-why { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.tc-un { border: 1.5px dashed var(--line); border-radius: 14px; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; color: var(--muted); font-size: 0.86rem; margin-top: 6px; background: var(--page); }
+.tc-un b { color: var(--ink); }
+.pill.tf { color: var(--on-accent); background: var(--accent); }
+.pill.tw { color: var(--accent); background: var(--accent-soft); }
+.pill.tl { color: var(--muted); background: var(--op-soft); }
+.pill.moved { color: #7a5a00; background: #fff3c4; }
+.tree-board.run .pill.moved { animation: pop .5s ease-out 1s backwards; }
+@media (max-width: 600px) { .tcard.later { grid-template-columns: auto minmax(0, 1fr); } .tcard.later .tc-chips { grid-column: 1 / -1; } }
 </style>
 
 <header class="site-head">
@@ -521,8 +544,8 @@ h2 { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.9rem); line-height: 1.06; letter
             <div class="card m-card" aria-hidden="true">
               <div class="sk-head"><span class="sk-title">Insights</span><span>7</span></div>
               <div class="ins-row"><span class="ph"></span><span class="pill beh">Behaviour</span></div>
-              <div class="ins-row"><span class="ph" style="max-width: 46%"></span><span class="pill req">Feature request</span></div>
-              <div class="ins-row"><span class="ph"></span><span class="pill op">Opinion</span></div>
+              <div class="ins-row"><span class="ph" style="max-width: 46%"></span><span class="pill op">Opinion</span></div>
+              <div class="ins-row"><span class="ph"></span><span class="pill beh">Behaviour</span></div>
               <div class="ins-row"><span class="ph" style="max-width: 60%"></span><span class="pill beh">Behaviour</span></div>
               <span class="ftag ok" style="right: -12px; bottom: -16px"><svg class="icon" viewBox="0 0 16 16"><path class="tick" d="M3.5 8.5l3 3 6-7"/></svg>Every quote checked</span>
             </div>
@@ -532,12 +555,12 @@ h2 { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.9rem); line-height: 1.06; letter
             <div class="card m-card" aria-hidden="true">
               <div class="sk-head"><span class="sk-title">Review</span><span>2 of 7</span></div>
               <div class="quote-ph"><b>“</b><div class="bars"><i style="width: 90%"></i><i style="width: 55%"></i></div></div>
-              <div class="note-ph"><svg class="icon" viewBox="0 0 16 16"><path d="M10.5 2.8l2.7 2.7L6 12.7H3.3V10z"/></svg><span class="ph you"></span></div>
-              <div class="ui-btns"><span class="ui-btn keep">Keep</span><span class="ui-btn drop">Drop</span><span class="ui-btn fu">Follow-up</span></div>
+              <div class="flag-ph"><svg class="icon" viewBox="0 0 16 16"><path d="M3.5 14V2.5M3.5 3h8l-1.5 3 1.5 3h-8"/></svg>Leading question<span class="ph"></span></div>
+              <div class="ui-btns"><span class="ui-btn keep">Keep</span><span class="ui-btn drop">Drop</span></div>
               <svg class="cursor" viewBox="0 0 22 22" style="left: 60px; top: 152px"><path d="M3 2l14 7-6 1.6L8.4 17z"/></svg>
               <span class="ftag you" style="left: 80px; top: 172px">You</span>
             </div>
-            <div class="m-cap"><h3><span class="m-num">3</span>You check every insight</h3><p>Fix it, add your note, approve it.</p></div>
+            <div class="m-cap"><h3><span class="m-num">3</span>You check every insight</h3><p>Check the flag, then keep or drop it.</p></div>
           </li>
           <li class="m-tile">
             <div class="card m-card" aria-hidden="true">
@@ -573,7 +596,7 @@ h2 { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.9rem); line-height: 1.06; letter
     <div class="wrap">
       <div class="section-head">
         <h2>See it work in under a minute</h2>
-        <p>One interview, from transcript to an answered follow-up.</p>
+        <p>One interview, from transcript to a decision.</p>
       </div>
       <div class="board demo-board">
         <div class="demo-frame">
@@ -626,36 +649,31 @@ h2 { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.9rem); line-height: 1.06; letter
         <h2>You check every insight before it counts</h2>
         <p class="sub">AI can miss context, so every insight stops with you first.</p>
         <ol class="anno-list">
-          <li><span class="anno">1</span><div><h3>Sense-check the AI</h3><p>Edit the summary or the group.</p></div></li>
-          <li><span class="anno">2</span><div><h3>Add what only you know</h3><p>Your notes make the evidence stronger.</p></div></li>
-          <li><span class="anno">3</span><div><h3>Approve before it counts</h3><p>Keep, drop or follow up.</p></div></li>
+          <li><span class="anno">1</span><div><h3>Look where it is flagged</h3><p>Each flag says why the insight needs a check.</p></div></li>
+          <li><span class="anno">2</span><div><h3>Sense-check the AI</h3><p>Edit the insight name or the problem.</p></div></li>
+          <li><span class="anno">3</span><div><h3>Approve before it counts</h3><p>Keep it or drop it.</p></div></li>
         </ol>
         <p class="trust-line"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5.2 2v4c0 3.2-2.2 5.4-5.2 6.4-3-1-5.2-3.2-5.2-6.4v-4z"/><path d="M5.6 8l1.8 1.8 3.2-3.4"/></svg>AI suggests. You decide.</p>
       </div>
       <div class="board">
-        <div class="card fc" role="img" aria-label="Review card: the AI's summary and group can be edited, you add your own note, then keep, drop or follow up">
+        <div class="card fc" role="img" aria-label="Review card: a flag says what to check, the AI's insight name and problem can be edited, then you keep or drop the insight">
           <div class="sk-head"><span class="sk-title"><svg class="icon" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M5 8l2 2 4-4"/></svg>Review</span><span>2 of 7</span></div>
-          <div class="fc-flag"><svg class="icon" viewBox="0 0 16 16"><path d="M3.5 14V2.5M3.5 3h8l-1.5 3 1.5 3h-8"/></svg>Needs your judgement<span class="ph flag"></span></div>
+          <div class="fc-flag red"><span class="anno sm">1</span><svg class="icon" viewBox="0 0 16 16"><path d="M3.5 14V2.5M3.5 3h8l-1.5 3 1.5 3h-8"/></svg>Leading question<span class="ph flag"></span></div>
           <div class="fc-quote"><b>“</b><div class="bars"><i class="hl" style="width: 86%"></i><i class="hl" style="width: 52%"></i></div></div>
-          <div class="fc-src"><span class="pill req">Feature request</span><span class="ok-mini"><svg class="icon" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>Quote checked</span></div>
+          <div class="fc-src"><span class="pill op">Opinion</span><span class="ok-mini"><svg class="icon" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>Quote checked</span></div>
           <div class="fc-field">
-            <span class="anno sm">1</span>
-            <div class="fc-body"><span class="fc-k">Summary <span class="by ai">AI</span></span><span class="ph" style="width: 70%"></span></div>
+            <span class="anno sm">2</span>
+            <div class="fc-body"><span class="fc-k">Insight name <span class="by ai">AI</span></span><span class="ph" style="width: 70%"></span></div>
             <span class="fc-act">Edit</span>
           </div>
           <div class="fc-field">
-            <span class="anno sm">1</span>
-            <div class="fc-body"><span class="fc-k">Group <span class="by ai">AI</span></span><span class="ph" style="width: 84%"></span></div>
-            <span class="fc-act">Change</span>
-          </div>
-          <div class="fc-field is-you">
             <span class="anno sm">2</span>
-            <div class="fc-body"><span class="fc-k">Your note <span class="by you">You</span></span><span class="ph you" style="width: 92%"></span><span class="ph you" style="width: 58%"></span></div>
-            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.8l2.7 2.7L6 12.7H3.3V10z"/></svg>
+            <div class="fc-body"><span class="fc-k">Problem <span class="by ai">AI</span></span><span class="ph" style="width: 84%"></span></div>
+            <span class="fc-act">Change</span>
           </div>
           <div class="fc-actions">
             <span class="anno sm">3</span>
-            <div class="ui-btns"><span class="ui-btn keep">Keep</span><span class="ui-btn drop">Drop</span><span class="ui-btn fu">+ Follow-up</span></div>
+            <div class="ui-btns"><span class="ui-btn keep">Keep</span><span class="ui-btn drop">Drop</span></div>
           </div>
         </div>
       </div>
@@ -666,113 +684,26 @@ h2 { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.9rem); line-height: 1.06; letter
     <div class="wrap">
       <div class="section-head">
         <h2>One tree that grows with every interview</h2>
-        <p>Linked to your outcome and ranked by evidence, instead of a single score.</p>
+        <p>Problems sorted into Focus, Watch and Later, with the evidence behind each one.</p>
       </div>
       <div class="board section-body tree-board">
-        <svg class="tree-svg" viewBox="0 0 1000 430" role="img" aria-label="Opportunity tree: an outcome at the top, opportunities below it, sub-opportunities under the first one, and the insights that support them. One opportunity is the focus, with a reason. One sub-opportunity is flagged as mostly opinions. Unsure insights wait in Unassigned.">
-          <defs>
-            <filter id="sh" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#1C1F24" flood-opacity="0.08"/></filter>
-          </defs>
-          <path class="lk" d="M500 72 V96 H280 V120 M500 96 H900 V120 M690 96 V120"/>
-          <path class="lk" d="M280 198 V219 H135 V240 M280 219 H415 V240"/>
-          <path class="lk" d="M24 312 V402 M24 352 H40 M24 402 H40"/>
-          <path class="lk" d="M304 312 V402 M304 352 H320 M304 402 H320"/>
-
-          <rect class="n-out" x="360" y="8" width="280" height="64" rx="12" filter="url(#sh)"/>
-          <text class="t-out" x="500" y="35" text-anchor="middle">Outcome</text>
-          <rect class="ph-w" x="420" y="46" width="160" height="7" rx="3.5"/>
-
-          <rect class="n-opp" x="150" y="120" width="260" height="78" rx="12" filter="url(#sh)"/>
-          <text class="t-lvl" x="280" y="143" text-anchor="middle">Opportunity</text>
-          <rect class="ph-acc" x="205" y="153" width="150" height="7" rx="3.5"/>
-          <rect class="b-acc" x="243" y="170" width="74" height="20" rx="4"/>
-          <text class="bt-acc" x="280" y="184" text-anchor="middle">3 people</text>
-
-          <rect class="n-opp" x="590" y="120" width="200" height="78" rx="12" filter="url(#sh)"/>
-          <text class="t-lvl" x="690" y="143" text-anchor="middle">Opportunity</text>
-          <rect class="ph-acc" x="625" y="153" width="130" height="7" rx="3.5"/>
-          <rect class="b-ok" x="660" y="170" width="60" height="20" rx="4"/>
-          <text class="bt-w" x="690" y="184" text-anchor="middle">Focus</text>
-          <text class="t-why" x="634" y="223">Why</text>
-          <rect class="ph-acc" x="666" y="215" width="90" height="7" rx="3.5"/>
-
-          <rect class="n-opp" x="810" y="120" width="180" height="78" rx="12" filter="url(#sh)"/>
-          <text class="t-lvl" x="900" y="143" text-anchor="middle">Opportunity</text>
-          <rect class="ph-acc" x="845" y="153" width="110" height="7" rx="3.5"/>
-          <rect class="b-op" x="866" y="170" width="68" height="20" rx="4"/>
-          <text class="bt-op" x="900" y="184" text-anchor="middle">2 people</text>
-
-          <rect class="n-sub" x="10" y="240" width="250" height="72" rx="10" filter="url(#sh)"/>
-          <text class="t-lvl-m" x="135" y="266" text-anchor="middle">Sub-opportunity</text>
-          <rect class="ph" x="60" y="278" width="150" height="7" rx="3.5"/>
-          <rect class="ph" x="85" y="292" width="100" height="7" rx="3.5"/>
-
-          <rect class="n-sub" x="290" y="240" width="250" height="72" rx="10" filter="url(#sh)"/>
-          <text class="t-lvl-m" x="415" y="266" text-anchor="middle">Sub-opportunity</text>
-          <rect class="ph" x="340" y="278" width="150" height="7" rx="3.5"/>
-          <text class="t-warn flash" x="415" y="302" text-anchor="middle">△ Mostly opinions</text>
-
-          <g>
-            <rect class="n-ev" x="40" y="331" width="190" height="42" rx="8"/>
-            <rect class="ev-bar" x="40" y="331" width="5" height="42" rx="2"/>
-            <rect class="ph" x="56" y="343" width="80" height="6" rx="3"/><rect class="ph" x="56" y="355" width="52" height="6" rx="3"/>
-            <rect class="b-beh" x="148" y="343" width="70" height="18" rx="4"/><text class="bt-beh" x="183" y="356" text-anchor="middle">Behaviour</text>
-          </g>
-          <g class="ev-new">
-            <rect class="n-ev" x="40" y="381" width="190" height="42" rx="8"/>
-            <rect class="ev-bar fresh" x="40" y="381" width="5" height="42" rx="2"/>
-            <rect class="ph" x="56" y="393" width="80" height="6" rx="3"/><rect class="ph" x="56" y="405" width="52" height="6" rx="3"/>
-            <rect class="b-beh" x="148" y="393" width="70" height="18" rx="4"/><text class="bt-beh" x="183" y="406" text-anchor="middle">Behaviour</text>
-            <g class="new-pop"><rect class="b-new" x="198" y="373" width="36" height="16" rx="4"/><text class="bt-new" x="216" y="385" text-anchor="middle">new</text></g>
-          </g>
-          <g>
-            <rect class="n-ev" x="320" y="331" width="190" height="42" rx="8"/>
-            <rect class="ev-bar" x="320" y="331" width="5" height="42" rx="2"/>
-            <rect class="ph" x="336" y="343" width="80" height="6" rx="3"/><rect class="ph" x="336" y="355" width="52" height="6" rx="3"/>
-            <rect class="b-op" x="432" y="343" width="64" height="18" rx="4"/><text class="bt-op" x="464" y="356" text-anchor="middle">Opinion</text>
-          </g>
-          <g>
-            <rect class="n-ev" x="320" y="381" width="190" height="42" rx="8"/>
-            <rect class="ev-bar" x="320" y="381" width="5" height="42" rx="2"/>
-            <rect class="ph" x="336" y="393" width="80" height="6" rx="3"/><rect class="ph" x="336" y="405" width="52" height="6" rx="3"/>
-            <rect class="b-op" x="432" y="393" width="64" height="18" rx="4"/><text class="bt-op" x="464" y="406" text-anchor="middle">Opinion</text>
-          </g>
-
-          <rect class="n-un" x="600" y="280" width="390" height="124" rx="12"/>
-          <text class="t-s" x="622" y="308">Unassigned</text>
-          <text class="t-m" x="622" y="330">Never forced into a group</text>
-          <rect class="chip" x="622" y="348" width="160" height="38" rx="8"/><rect class="ph" x="636" y="360" width="96" height="6" rx="3"/><rect class="ph" x="636" y="372" width="64" height="6" rx="3"/>
-          <rect class="chip" x="796" y="348" width="160" height="38" rx="8"/><rect class="ph" x="810" y="360" width="104" height="6" rx="3"/><rect class="ph" x="810" y="372" width="56" height="6" rx="3"/>
-        </svg>
-
-        <div class="otree" role="img" aria-label="Opportunity tree: an outcome, opportunities, sub-opportunities and the insights that support them, with unsure insights in Unassigned">
-          <div class="node out">Outcome<span class="ph"></span></div>
-          <ul>
-            <li>
-              <div class="node opp">Opportunity<span class="ph"></span><span class="pill acc">3 people</span></div>
-              <ul>
-                <li>
-                  <div class="node">Sub-opportunity<span class="ph"></span></div>
-                  <ul>
-                    <li><div class="node ev"><span class="ph"></span><span class="pill beh">Behaviour</span></div></li>
-                    <li><div class="node ev ev-new fresh"><span class="ph"></span><span class="pill beh">Behaviour</span><span class="pill fresh">new</span></div></li>
-                  </ul>
-                </li>
-                <li><div class="node">Sub-opportunity<span class="ph"></span><span class="note-warn flash">△ Mostly opinions</span></div></li>
-              </ul>
-            </li>
-            <li><div class="node opp">Opportunity<span class="ph"></span><span class="pill okf">Focus</span><span class="row">Why<span class="ph"></span></span></div></li>
-            <li><div class="node opp">Opportunity<span class="ph"></span></div></li>
-          </ul>
-          <div class="node un"><b>Unassigned</b>Never forced into a group</div>
+        <div class="tiers" role="img" aria-label="Opportunity tree in three tiers. Focus holds two problems: one with a reason, and one that just moved up from Watch. Watch and Later hold problems with weaker evidence. Each problem shows target customers, behaviour and severity. Unsure insights wait in Unassigned.">
+        <p class="tier-k">Focus</p>
+        <div class="card tcard focus"><div class="tc-top"><span class="pill tf">Focus</span></div><span class="ph" style="width: 46%"></span><p class="tc-why">Why<span class="ph" style="width: 34%"></span></p><div class="tc-chips"><span class="pill acc">3 of 3 target customers</span><span class="pill beh">Mostly behaviour</span><span class="pill bad">Blocker</span></div></div>
+        <div class="card tcard focus"><div class="tc-top"><span class="pill tf">Focus</span><span class="pill moved">&#8593; from Watch</span></div><span class="ph" style="width: 58%"></span><div class="tc-chips"><span class="pill acc">2 of 3 target customers</span><span class="pill beh">Mostly behaviour</span><span class="pill warn">Workaround</span></div></div>
+        <p class="tier-k">Watch</p>
+        <div class="card tcard watch"><div class="tc-top"><span class="pill tw">Watch</span></div><span class="ph" style="width: 40%"></span><div class="tc-chips"><span class="pill acc">1 of 3 target customers</span><span class="pill op">Mixed</span><span class="pill warn">Workaround</span></div></div>
+        <p class="tier-k">Later</p>
+        <div class="card tcard later"><span class="pill tl">Later</span><span class="ph"></span><div class="tc-chips"><span class="pill op">Mostly opinion</span><span class="pill op">Irritation</span></div></div>
+        <div class="tc-un"><b>Unassigned</b><span>Never forced into a group</span></div>
         </div>
       </div>
 
       <ul class="callouts">
         <li>
           <span class="sq-ico"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><circle cx="8" cy="8" r="2.4"/></svg></span>
-          <h3>Starts from your outcome</h3>
-          <p>Every opportunity links up to it.</p>
+          <h3>Tiers from a visible rule</h3>
+          <p>Who said it, and what it costs them.</p>
         </li>
         <li>
           <span class="sq-ico"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13V8M8 13V3M13 13v-7"/></svg></span>
@@ -782,67 +713,10 @@ h2 { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.9rem); line-height: 1.06; letter
         </li>
         <li>
           <span class="sq-ico"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14V2.5M3.5 3h8l-1.5 3 1.5 3h-8"/></svg></span>
-          <h3>Your focus, your reason</h3>
-          <p>Choose what's next, and say why.</p>
+          <h3>Your call, your reason</h3>
+          <p>The rule suggests a tier. You decide and say why.</p>
         </li>
       </ul>
-    </div>
-  </section>
-
-  <section class="section" id="loop" style="padding-top: 0">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Pick up where you left off</h2>
-        <p>A snapshot after every interview, with follow-ups that get answered next time.</p>
-      </div>
-      <div class="board section-body">
-        <div class="card snap" role="img" aria-label="Interview snapshot with quick facts, a memorable quote, insights and opportunities. Below, a follow-up question for next time is linked to the answer in the next interview.">
-          <div class="snap-head"><span>Interview snapshot</span><span class="ph"></span></div>
-          <div class="snap-body">
-            <div class="snap-side">
-              <div class="snap-photo"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="9" fill="currentColor"/><path d="M7 44c1.8-9 8.6-14 17-14s15.2 5 17 14z" fill="currentColor"/></svg></div>
-              <p class="snap-label">Quick facts</p>
-              <div class="bars"><i style="width: 84%"></i><i style="width: 62%"></i></div>
-              <span class="pill ok">Target customer</span>
-            </div>
-            <div class="snap-main">
-              <div class="snap-quote"><b>“</b><div class="bars"><i class="hl2" style="width: 92%"></i><i class="hl2" style="width: 60%"></i></div></div>
-              <div class="snap-cols">
-                <div>
-                  <p class="snap-label">Insights</p>
-                  <ul class="snap-list">
-                    <li><span class="ph"></span><span class="pill beh">Behaviour</span></li>
-                    <li><span class="ph" style="max-width: 62%"></span><span class="pill beh">Behaviour</span></li>
-                    <li><span class="ph"></span><span class="pill req">Feature request</span></li>
-                    <li><span class="ph" style="max-width: 55%"></span><span class="pill op">Opinion</span></li>
-                  </ul>
-                </div>
-                <div>
-                  <p class="snap-label">Opportunities</p>
-                  <ul class="snap-list">
-                    <li><span class="ph"></span></li>
-                    <li><span class="ph" style="max-width: 72%"></span></li>
-                    <li><span class="ph" style="max-width: 86%"></span></li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="snap-next">
-            <div class="next-card fu">
-              <p class="next-k"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/></svg>Follow-up for next time</p>
-              <span class="ph fu" style="width: 92%"></span><span class="ph fu" style="width: 64%"></span>
-              <span class="status"><span class="pill req s-open">Open</span><span class="pill ok s-done">Answered</span></span>
-            </div>
-            <span class="next-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></svg></span>
-            <div class="next-card ans">
-              <p class="next-k"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>Next interview</p>
-              <p class="ans-line">Answer:<span class="ph okb"></span></p>
-              <span class="ph okb" style="width: 54%"></span>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -862,16 +736,14 @@ h2 { font-size: clamp(1.9rem, 1.2rem + 2.2vw, 2.9rem); line-height: 1.06; letter
           </div>
           <div class="card c-card">
             <div class="c-quote"><b>“</b><div class="bars"><i class="hl" style="width: 84%"></i><i class="hl" style="width: 50%"></i></div></div>
-            <div class="c-tags"><span class="pill req">Feature request</span><span class="pill warn">No “why”</span></div>
-            <div class="c-suggest"><b>Suggested follow-up</b><span class="ph fu" style="width: 86%"></span></div>
+            <div class="c-tags"><span class="pill op">Opinion</span><span class="pill warn">Missing why</span></div>
           </div>
         </div>
         <ul class="flag-list">
           <li><span class="pill warn">Leading or yes/no question</span><span>Weaker answer. Ask openly next time.</span></li>
-          <li><span class="pill warn">Request with no “why”</span><span>A follow-up is suggested.</span></li>
+          <li><span class="pill warn">Missing why</span><span>Check the need behind the request.</span></li>
           <li><span class="pill warn">Mostly opinions</span><span>Look for real behaviour.</span></li>
           <li><span class="pill warn">Only 1 target customer</span><span>Not a pattern yet.</span></li>
-          <li><span class="pill bad">Evidence against</span><span>Counted, never hidden.</span></li>
         </ul>
       </div>
       <p class="trust-line"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5.2 2v4c0 3.2-2.2 5.4-5.2 6.4-3-1-5.2-3.2-5.2-6.4v-4z"/><path d="M5.6 8l1.8 1.8 3.2-3.4"/></svg>The flags guide you. The decision is yours.</p>
